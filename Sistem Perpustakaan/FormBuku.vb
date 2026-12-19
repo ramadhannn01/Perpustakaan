@@ -48,8 +48,9 @@ Public Class FormBuku
     End Sub
 
     Private Sub BtnSimpan_Click(sender As Object, e As EventArgs) Handles BtnSimpan.Click
+
         If TxtId.Text = "" OrElse
-       TxtJudulBuku.Text = "" OrElse
+        TxtJudulBuku.Text = "" OrElse
        TxtPenulis.Text = "" OrElse
        TxtPenerbit.Text = "" OrElse
        TxtTahun.Text = "" OrElse
@@ -148,18 +149,18 @@ Public Class FormBuku
 
                 Dim query As String = "DELETE FROM buku WHERE id_buku = @id"
 
-                    Using cmd As New MySqlCommand(query, conn)
+                Using cmd As New MySqlCommand(query, conn)
 
-                        cmd.Parameters.AddWithValue("@id", idBuku)
-
-
-                        cmd.ExecuteNonQuery()
-
-                    End Using
+                    cmd.Parameters.AddWithValue("@id", idBuku)
 
 
+                    cmd.ExecuteNonQuery()
 
-                    MessageBox.Show("Data buku berhasil dihapus!")
+                End Using
+
+
+
+                MessageBox.Show("Data buku berhasil dihapus!")
 
                 TampilData()
 
@@ -170,5 +171,49 @@ Public Class FormBuku
         End If
 
     End Sub
+
+    Private Sub BtnEdit_Click(sender As Object, e As EventArgs) Handles BtnEdit.Click
+
+
+        Try
+            ' Validasi ID buku
+            If TxtId.Text = "" Then
+                MessageBox.Show("Pilih data buku terlebih dahulu!")
+                Exit Sub
+            End If
+
+            ' Membuat koneksi
+            Dim conn As MySqlConnection = Koneksi.GetConnection()
+            ' Query UPDATE
+            Dim query As String = "UPDATE buku SET 
+                                   judul_buku = @judul,
+                                   penulis = @penulis,
+                                   penerbit = @penerbit,
+                                   tahun_terbit = @tahun
+                                   WHERE id_buku = @id"
+
+            Dim cmd As New MySqlCommand(query, conn)
+
+            cmd.Parameters.AddWithValue("@judul", TxtJudulBuku.Text)
+            cmd.Parameters.AddWithValue("@penulis", TxtPenulis.Text)
+            cmd.Parameters.AddWithValue("@penerbit", TxtPenerbit.Text)
+            cmd.Parameters.AddWithValue("@tahun", TxtTahun.Text)
+            cmd.Parameters.AddWithValue("@id", TxtId.Text)
+
+            cmd.ExecuteNonQuery()
+
+
+
+            MessageBox.Show("Data buku berhasil diperbarui!")
+
+            ' Memuat ulang data
+            TampilData()
+
+        Catch ex As Exception
+            MessageBox.Show("Gagal mengedit data: " & ex.Message)
+        End Try
+
+    End Sub
+
 
 End Class
